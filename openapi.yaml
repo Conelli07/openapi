@@ -1,0 +1,118 @@
+openapi: 3.1.0
+
+info:
+  title: Ingredient Management API
+  version: 1.0.0
+  description: API REST de gestion des ingrédients — PROG3 Promotion K
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+
+  /ingredients/{id}:
+    get:
+      summary: Récupérer un ingrédient par son identifiant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ingrédient trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ingredient"
+        "404":
+          description: Ingrédient non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Ingredient.id={id} is not found"
+
+  /ingredients/{id}/stock:
+    get:
+      summary: Récupérer la valeur du stock d'un ingrédient à un instant donné
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: at
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          description: Moment auquel récupérer la valeur du stock
+        - name: unit
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - PCS
+              - KG
+              - L
+          description: Unité dans laquelle exprimer la valeur du stock
+      responses:
+        "200":
+          description: Stock de l'ingrédient trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngredientStock"
+        "400":
+          description: Paramètre obligatoire manquant
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Either mandatory query parameter `at` or `unit` is not provided."
+        "404":
+          description: Ingrédient non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Ingredient.id={id} is not found"
+
+components:
+  schemas:
+
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Farine"
+        category:
+          type: string
+          example: "Céréale"
+        price:
+          type: number
+          format: double
+          example: 2.50
+
+    IngredientStock:
+      type: object
+      properties:
+        unit:
+          type: string
+          enum:
+            - PCS
+            - KG
+            - L
+          example: "KG"
+        value:
+          type: number
+          format: double
+          example: 12.5
